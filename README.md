@@ -166,7 +166,7 @@ AI를 활용하여 뉴스의 관련성 및 긍정·중립·부정 감성을 분�
 ## 🗄️ ERD
 
 <p align="center">
-  <img src="./readme_assets/erd.png" width="100%"/>
+  <img src="./readme_assets/erd.png" width="90%"/>
 </p>
 
 <br>
