@@ -86,8 +86,11 @@ LangChain과 Gemini API를 활용하여 종목별 뉴스의 관련성 및 감성
 
 ### 01. Main Dashboard
 
-종목별 주가, 뉴스 감성지수 및 KOSPI 지수의
-변화 추이를 하나의 대시보드에서 확인할 수 있습니다.
+주식 시세, 뉴스 감성 분석 및 AI 종합 분석 결과를
+하나의 대시보드에서 확인할 수 있습니다.
+
+초보 투자자가 금융 정보와 시장 흐름을 쉽게 파악할 수 있도록
+주요 분석 기능을 통합하여 제공합니다.
 
 <p align="center">
   <img src="./readme_assets/main-dashboard.gif" width="100%"/>
@@ -95,37 +98,81 @@ LangChain과 Gemini API를 활용하여 종목별 뉴스의 관련성 및 감성
 
 <br>
 
-### 02. News Sentiment Analysis
+### 02. Daily Stock Term
 
-종목별 금융 뉴스를 수집하고,
-AI를 활용하여 뉴스의 관련성 및 긍정·중립·부정 감성을 분석합니다.
+초보 투자자의 금융 지식 향상을 위해
+매일 새로운 주식 용어와 용어의 정의를 제공합니다.
 
-각 뉴스의 핵심 내용을 3줄로 요약하여 제공합니다.
+- 날짜 기반 주식 용어 제공
+- 주식 및 투자 관련 기초 개념 학습 지원
 
 <p align="center">
-  <img src="./readme_assets/news-analysis.gif" width="85%"/>
+  <img src="./readme_assets/daily-stock-term.gif" width="100%"/>
 </p>
 
 <br>
 
-### 03. AI Market Analysis
+### 03. Stock Selector & Overview
+
+퀵 셀렉터를 통해 주요 5개 종목을 선택하고,
+선택한 종목의 주요 금융 정보를 확인할 수 있습니다.
+
+- 삼성전자, 삼성전기, SK하이닉스, 현대차, NAVER
+- 종목별 현재가 및 등락률 조회
+- 선택 종목에 따른 대시보드 데이터 갱신
+
+<p align="center">
+  <img src="./readme_assets/stock-overview.gif" width="100%"/>
+</p>
+
+<br>
+
+### 04. Multi-Metric Chart
+
+최근 7일간의 뉴스 감성지수, 주가 및 KOSPI 지수를
+하나의 차트에서 비교할 수 있습니다.
+
+- 일자별 뉴스 감성지수 시각화
+- 종목별 주가 변화 추이 시각화
+- KOSPI 지수 오버레이
+- 마우스 오버 시 날짜별 상세 데이터 제공
+
+<p align="center">
+  <img src="./readme_assets/multi-metric-chart.gif" width="100%"/>
+</p>
+
+<br>
+
+### 05. News Sentiment & Summary
+
+LangChain과 Gemini API를 활용하여 종목별 금융 뉴스의
+관련성과 감성을 분석하고 핵심 내용을 요약합니다.
+
+- 종목과 관련 없는 뉴스 필터링
+- 긍정·중립·부정 감성 분류
+- 종목별 감성 점수 및 감성 비율 시각화
+- 뉴스 핵심 내용 3줄 요약
+- 뉴스 원문 바로가기
+
+<p align="center">
+  <img src="./readme_assets/news-analysis.gif" width="100%"/>
+</p>
+
+<br>
+
+### 06. AI Market Analysis & Guide
 
 뉴스 감성 분석 결과와 시장 데이터를 종합하여
-종목별 주가 방향 분석 및 최종 분석 결과를 제공합니다.
+선택한 종목의 시장 상황 및 AI 분석 결과를 제공합니다.
+
+- 종목별 주요 호재 및 악재 분석
+- 종목 수익률과 KOSPI 수익률 비교
+- 시장 대비 상대수익률 분석
+- AI 기반 종합 분석 결론
+- 시장 상황에 따른 투자 대응 가이드
 
 <p align="center">
-  <img src="./readme_assets/final-conclusion.gif" width="85%"/>
-</p>
-
-<br>
-
-### 04. Watchlist & My Page
-
-사용자별 관심 종목을 등록하고 관리할 수 있으며,
-관심 종목의 금융 정보를 확인할 수 있습니다.
-
-<p align="center">
-  <img src="./readme_assets/watchlist.gif" width="85%"/>
+  <img src="./readme_assets/final-conclusion.png" width="100%"/>
 </p>
 
 <br>
