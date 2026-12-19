@@ -29,6 +29,7 @@ public class StockDataResponseDto {
         private String name;
         private String englishName;
         private Integer currentPrice;
+        private java.time.LocalDateTime updatedAt;
         private Integer changePrice;
         private Double changeRate;
         private Integer high52w;

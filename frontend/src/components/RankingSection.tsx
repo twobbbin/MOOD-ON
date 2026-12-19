@@ -30,7 +30,8 @@ export const RankingSection: React.FC<RankingSectionProps> = ({ stocks, onSelect
 
   const handleToggleWatchlist = async (e: React.MouseEvent, stock: Stock) => {
     e.stopPropagation();
-    const added = await toggleWatchlist(stock.id, stock.name);
+    const added = !isInWatchlist(stock.code);
+    toggleWatchlist(stock.code);
     if (added) {
       showToast(`${stock.name}이(가) 관심 종목에 추가되었습니다.`);
     } else {
@@ -104,7 +105,7 @@ export const RankingSection: React.FC<RankingSectionProps> = ({ stocks, onSelect
           const isTop3 = rank <= 3;
           const quote = stock.quote ?? {};
           const metric = getMetricDisplay(stock);
-          const isWatched = isInWatchlist(stock.id);
+          const isWatched = isInWatchlist(stock.code);
           const sentimentMeta = getSentimentMeta(stock.sentimentScore);
 
           return (
@@ -161,7 +162,7 @@ export const RankingSection: React.FC<RankingSectionProps> = ({ stocks, onSelect
                   <div className="text-right">
                     <div className="flex items-center gap-1 justify-end">
                       <span className={`text-xs font-bold ${sentimentMeta.textColor} num-font`}>
-                        {stock.sentimentScore}점
+                        {stock.sentimentScore == null ? "—" : `${stock.sentimentScore}점`}
                       </span>
                     </div>
                     <div className="text-[10px] text-slate-400 font-medium">{sentimentMeta.label}</div>
@@ -169,11 +170,11 @@ export const RankingSection: React.FC<RankingSectionProps> = ({ stocks, onSelect
                   <div className="w-8 h-1.5 bg-slate-100 rounded-full overflow-hidden flex">
                     <div
                       className="bg-[#F04452]"
-                      style={{ width: `${stock.sentimentBreakdown.positive}%` }}
+                      style={{ width: `${stock.sentimentBreakdown?.positive ?? 0}%` }}
                     />
                     <div
                       className="bg-[#3182F6]"
-                      style={{ width: `${stock.sentimentBreakdown.negative}%` }}
+                      style={{ width: `${stock.sentimentBreakdown?.negative ?? 0}%` }}
                     />
                   </div>
                 </div>

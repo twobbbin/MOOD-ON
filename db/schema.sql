@@ -91,8 +91,23 @@ CREATE TABLE IF NOT EXISTS news_sentiments (
   score DECIMAL(3,2) NOT NULL,
   summary TEXT,
   analyzed_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_sentiment_article (article_id),
   CONSTRAINT fk_sentiment_article FOREIGN KEY (article_id) REFERENCES news_articles(article_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='뉴스 기사별 감성 분석 결과';
+
+-- Persistent AI analysis status (FastAPI BackgroundTasks)
+CREATE TABLE IF NOT EXISTS analysis_jobs (
+  job_id CHAR(36) NOT NULL PRIMARY KEY,
+  stock_code VARCHAR(10) NOT NULL,
+  stock_name VARCHAR(100) NOT NULL,
+  status VARCHAR(20) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  started_at DATETIME NULL,
+  completed_at DATETIME NULL,
+  error VARCHAR(255) NULL,
+  KEY idx_analysis_jobs_stock_status (stock_code, status),
+  CONSTRAINT fk_analysis_job_stock FOREIGN KEY (stock_code) REFERENCES stocks(stock_code) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5대 핵심 분석 종목 초기 마스터 데이터
 INSERT INTO stocks (stock_code, stock_name, market, market_type) VALUES

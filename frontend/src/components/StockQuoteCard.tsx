@@ -7,11 +7,17 @@ interface StockQuoteCardProps {
 }
 
 export const StockQuoteCard: React.FC<StockQuoteCardProps> = ({ quote }) => {
-  const isUp = quote.changeRate >= 0;
+  const values = quote as Required<StockQuote>;
+  if ([quote.changeRate, quote.high52w, quote.low52w, quote.currentPrice, quote.changePrice,
+       quote.prevClosePrice, quote.openPrice, quote.highPrice, quote.lowPrice, quote.volume,
+       quote.tradingValue, quote.marketCap].some(v => v == null)) {
+    return <div className="bg-white rounded-2xl border border-slate-200 p-6">상세 시세 데이터가 없습니다.</div>;
+  }
+  const isUp = values.changeRate >= 0;
 
   // 52W range progress calculation (0 to 100%)
-  const range52w = quote.high52w - quote.low52w;
-  const current52wPos = range52w > 0 ? ((quote.currentPrice - quote.low52w) / range52w) * 100 : 50;
+  const range52w = values.high52w - values.low52w;
+  const current52wPos = range52w > 0 ? ((values.currentPrice - values.low52w) / range52w) * 100 : 50;
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs">
@@ -24,7 +30,7 @@ export const StockQuoteCard: React.FC<StockQuoteCardProps> = ({ quote }) => {
             <span>시세 정보</span>
           </h3>
           <span className="text-xs font-semibold text-slate-600">
-            {quote.name} ({quote.code})
+            {values.name} ({values.code})
           </span>
         </div>
         <span className="text-[11px] text-emerald-600 font-medium bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100 flex items-center gap-1">
@@ -39,7 +45,7 @@ export const StockQuoteCard: React.FC<StockQuoteCardProps> = ({ quote }) => {
           <div className="text-xs text-slate-600 mb-0.5 font-medium">현재가 (KRW)</div>
           <div className="flex items-baseline gap-3">
             <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight tabular-nums">
-              {quote.currentPrice.toLocaleString()}원
+              {values.currentPrice.toLocaleString()}원
             </span>
             <div
               className={`flex items-center text-sm sm:text-base font-bold tabular-nums ${
@@ -53,25 +59,25 @@ export const StockQuoteCard: React.FC<StockQuoteCardProps> = ({ quote }) => {
               )}
               <span>
                 {isUp ? '+' : ''}
-                {quote.changePrice.toLocaleString()}원 ({isUp ? '+' : ''}
-                {quote.changeRate.toFixed(2)}%)
+                {values.changePrice.toLocaleString()}원 ({isUp ? '+' : ''}
+                {values.changeRate.toFixed(2)}%)
               </span>
             </div>
           </div>
         </div>
 
         <div className="text-xs text-slate-600 sm:text-right">
-          <div>전일 종가: <span className="font-semibold text-slate-800 tabular-nums">{quote.prevClosePrice.toLocaleString()}원</span></div>
-          <div className="mt-0.5">외국인 소진율: <span className="font-semibold text-slate-800 tabular-nums">{quote.foreignOwnership}%</span></div>
+          <div>전일 종가: <span className="font-semibold text-slate-800 tabular-nums">{values.prevClosePrice.toLocaleString()}원</span></div>
+          <div className="mt-0.5">외국인 소진율: <span className="font-semibold text-slate-800 tabular-nums">{values.foreignOwnership}%</span></div>
         </div>
       </div>
 
       {/* 52-Week High/Low Interactive Visual Gauge */}
       <div className="py-3 border-b border-slate-100">
         <div className="flex items-center justify-between text-xs text-slate-600 mb-1.5">
-          <span>52주 최저 <strong className="text-slate-800 tabular-nums">{quote.low52w.toLocaleString()}원</strong></span>
+          <span>52주 최저 <strong className="text-slate-800 tabular-nums">{values.low52w.toLocaleString()}원</strong></span>
           <span className="font-semibold text-blue-700">52주 가격 위치 ({current52wPos.toFixed(1)}%)</span>
-          <span>52주 최고 <strong className="text-slate-800 tabular-nums">{quote.high52w.toLocaleString()}원</strong></span>
+          <span>52주 최고 <strong className="text-slate-800 tabular-nums">{values.high52w.toLocaleString()}원</strong></span>
         </div>
         <div className="relative w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
           <div
@@ -86,35 +92,35 @@ export const StockQuoteCard: React.FC<StockQuoteCardProps> = ({ quote }) => {
         <div className="bg-slate-50/80 p-2.5 rounded-xl border border-slate-100">
           <div className="text-[11px] text-slate-600">시가 / 종가</div>
           <div className="text-xs sm:text-sm font-bold text-slate-800 mt-0.5 tabular-nums">
-            {quote.openPrice.toLocaleString()}원
+            {values.openPrice.toLocaleString()}원
           </div>
         </div>
 
         <div className="bg-slate-50/80 p-2.5 rounded-xl border border-slate-100">
           <div className="text-[11px] text-slate-600">당일 고가 / 저가</div>
           <div className="text-xs sm:text-sm font-bold text-slate-800 mt-0.5 tabular-nums">
-            <span className="text-rose-600">{quote.highPrice.toLocaleString()}</span> /{' '}
-            <span className="text-blue-600">{quote.lowPrice.toLocaleString()}</span>
+            <span className="text-rose-600">{values.highPrice.toLocaleString()}</span> /{' '}
+            <span className="text-blue-600">{values.lowPrice.toLocaleString()}</span>
           </div>
         </div>
 
         <div className="bg-slate-50/80 p-2.5 rounded-xl border border-slate-100">
           <div className="text-[11px] text-slate-600">거래량 / 거래대금</div>
           <div className="text-xs sm:text-sm font-bold text-slate-800 mt-0.5 tabular-nums">
-            {quote.volume.toLocaleString()}주
+            {values.volume.toLocaleString()}주
           </div>
           <div className="text-[10px] text-slate-600 tabular-nums">
-            약 {quote.tradingValue.toLocaleString()}억 원
+            약 {values.tradingValue.toLocaleString()}억 원
           </div>
         </div>
 
         <div className="bg-slate-50/80 p-2.5 rounded-xl border border-slate-100">
           <div className="text-[11px] text-slate-600">시가총액 / PER·PBR</div>
           <div className="text-xs sm:text-sm font-bold text-slate-800 mt-0.5 tabular-nums">
-            {(quote.marketCap / 10000).toFixed(1)}조 원
+            {(values.marketCap / 10000).toFixed(1)}조 원
           </div>
           <div className="text-[10px] text-slate-600 tabular-nums">
-            PER {quote.per}배 · PBR {quote.pbr}배
+            PER {values.per}배 · PBR {values.pbr}배
           </div>
         </div>
       </div>

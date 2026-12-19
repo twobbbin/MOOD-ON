@@ -21,15 +21,7 @@ export const MultiMetricChart: React.FC<MultiMetricChartProps> = ({
   compact = false,
 }) => {
   // 기존 차트 데이터
-  const safeMetrics = metrics && metrics.length > 0 ? metrics : [
-    {
-      day: '00.00',
-      fullDate: '2026.01.01',
-      sentimentScore: 50,
-      stockPrice: 0,
-      kospiIndex: 2500,
-    },
-  ];
+  const safeMetrics = metrics;
 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(
     safeMetrics.length - 1
@@ -88,6 +80,10 @@ export const MultiMetricChart: React.FC<MultiMetricChartProps> = ({
   useEffect(() => {
     setHoveredIndex(safeMetrics.length - 1);
   }, [stockName, metrics]);
+
+  if (!safeMetrics.length) {
+    return <div className="bg-white rounded-2xl border border-slate-200 p-6"><h3 className="font-bold">최근 7거래일 통합 차트</h3><p className="mt-3 text-sm text-slate-600">감성·주가·KOSPI가 모두 존재하는 날짜의 데이터가 없습니다.</p></div>;
+  }
 
   // 차트 데이터 계산
   const sentimentScores = safeMetrics.map((m) => m.sentimentScore);
@@ -218,7 +214,7 @@ export const MultiMetricChart: React.FC<MultiMetricChartProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-              최근 7일 감성 지수, 주가 & 코스피 지수
+              최근 7거래일 감성 지수, 주가 & 코스피 지수
             </h3>
 
             <span className="text-xs text-blue-600 bg-blue-50 font-semibold px-2 py-0.5 rounded-md border border-blue-100">
@@ -227,7 +223,7 @@ export const MultiMetricChart: React.FC<MultiMetricChartProps> = ({
           </div>
 
           <p className="text-xs text-slate-600 mt-0.5">
-            AI 뉴스 감성 점수와 실제 주가 흐름 및 KOSPI 시장 지수를 동기화 분석합니다.
+            세 지표가 모두 관측된 거래일만 표시합니다. 미수집 날짜는 제외합니다.
           </p>
         </div>
 
@@ -307,7 +303,7 @@ export const MultiMetricChart: React.FC<MultiMetricChartProps> = ({
               (
               {activeMetric.sentimentScore >= 70
                 ? '긍정'
-                : activeMetric.sentimentScore >= 50
+                : activeMetric.sentimentScore >= 40
                 ? '중립'
                 : '공포'}
               )

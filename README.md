@@ -278,15 +278,15 @@ AI 분석 요청에 따른 응답 지연을 줄이기 위해
 - FastAPI BackgroundTasks 기반 분석 작업 처리
 - Job ID 기반 분석 진행 상태 조회
 - PENDING, RUNNING, COMPLETED, FAILED 작업 상태 관리
-- Lock을 활용한 동일 종목 중복 분석 요청 방지
+- MySQL advisory lock을 활용한 API 및 정기 스케줄러 간 동일 종목 중복 실행 방지
 - 중복 분석 요청 시 HTTP 409 응답 반환
 
-분석 작업 상태는 FastAPI 프로세스 내부에서 관리하며,
-별도의 분산 작업 큐는 사용하지 않습니다.
+작업 상태는 MySQL analysis_jobs 테이블에 저장합니다. FastAPI 프로세스 재시작 후에도 조회할 수 있으며, 중단된 실행은 재요청이 필요한 실패 상태로 처리합니다. BackgroundTasks는 실행 재개를 보장하는 분산 작업 큐가 아닙니다.
 
 **Related Source Code**
 
-- [`ai_api.py`](./ai/ai_api.py) — 백그라운드 작업 및 상태 관리
+- [`ai_api.py`](./ai/ai_api.py) — 백그라운드 작업 실행 및 상태 API
+- [`analysis_jobs.py`](./ai/analysis_jobs.py) — MySQL 작업 상태 및 중복 실행 제어
 - [`pipeline.py`](./ai/pipeline.py) — 뉴스 수집 및 분석 파이프라인
 
 <br>
@@ -454,44 +454,28 @@ ai/
 
 ### 01. Database Setup
 
-MySQL 서버를 실행하고 프로젝트에서 사용하는
-데이터베이스 및 테이블을 생성합니다.
-
-데이터베이스 스키마 생성 후 MySQL 클라이언트에서
-초기 종목 데이터를 삽입합니다.
+MySQL 서버를 실행하고 신규 DB는 아래 스키마를 적용합니다.
 
 ```sql
-source backend/insert_stocks.sql;
+source db/schema.sql;
 ```
 
-해당 SQL 파일은 초기 종목 데이터 삽입용이며,
-전체 데이터베이스 스키마를 생성하지 않습니다.
+기존 DB는 서비스와 스케줄러를 중지하고 백업한 후,
+[`db/migrations/001_analysis_integrity.sql`](./db/migrations/001_analysis_integrity.sql)을 **한 번** 적용합니다.
+기존 분석 결과의 기사별 중복 행을 먼저 확인하고, 이미 제약조건이 존재하면 해당 ALTER문을 생략합니다.
+기존 DB에서 URL 및 종목/날짜 유일 제약조건이 있는지도 확인합니다.
 
 ### 02. Environment Variables
 
-`ai/.env` 파일을 생성하고 실행 환경에 맞게
-데이터베이스 및 외부 API 인증 정보를 설정합니다.
+[`ai/.env.example`](./ai/.env.example)을 `ai/.env`로 복사하고
+실제 DB 계정 및 API 인증 정보를 로컬에서 설정합니다.
+Spring Boot는 프로젝트 루트 또는 backend 디렉터리에서 실행할 때 같은 설정 파일을 읽습니다.
+JWT_SECRET은 충분히 긴 무작위 값(32바이트 이상)으로 설정합니다.
+환경변수로 직접 전달하는 것도 가능합니다.
 
-```dotenv
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_USER=your_mysql_user
-DB_PASSWORD=your_mysql_password
-DB_NAME=your_db_name
-
-GOOGLE_API_KEY=your_google_gemini_api_key
-NAVER_CLIENT_ID=your_naver_client_id
-NAVER_CLIENT_SECRET=your_naver_client_secret
-
-SPRING_BOOT_URL=http://127.0.0.1:8080
-
-NEWS_CRAWL_INTERVAL_HOURS=2
-```
-
-Spring Boot의 데이터베이스 접속 정보와
-한국투자증권 API 인증 정보도 실행 환경에 맞게 설정합니다.
-
-실제 API Key 및 비밀번호는 Git에 커밋하지 않습니다.
+기존 공개 커밋에 포함된 KIS 키, JWT 서명키 및 DB 비밀번호는 노출된 것으로 취급하여
+폐기하거나 변경해야 합니다. 설정 파일에서 삭제하더라도 Git 기록에 남을 수 있습니다.
+신규 인증 정보 및 실제 .env 파일은 커밋하지 마세요.
 
 ### 03. AI Server
 
@@ -594,3 +578,10 @@ python news_scheduler.py --once
 > 주가 예측의 정확성이나 투자 수익을 보장하지 않습니다.
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=16324F&height=100&section=footer" width="100%"/>
+
+### 안정성 및 오류 처리
+
+- Spring Boot → FastAPI 서버 주소는 `FASTAPI_BASE_URL`로 통일합니다. 성공 상태(202 등)와 클라이언트 오류(404/409 등)는 유지하며, AI 서버 오류는 502, 연결 실패는 503으로 반환합니다.
+- 주가·KOSPI·AI 분석의 미수집 데이터는 예시 값으로 대체하지 않습니다. DB에 저장된 시세는 저장 시각을 표시하고, 통합 차트는 최근 7거래일 중 세 지표가 모두 관측된 날만 표시합니다.
+- 감성 분석은 기사별 결과를 트랜잭션으로 저장하고, DB의 AUTO_INCREMENT 및 유일 제약조건을 활용합니다.
+- 정기 및 수동 분석은 동일한 MySQL advisory lock을 사용합니다. 별도의 분산 작업 큐는 도입하지 않았습니다.

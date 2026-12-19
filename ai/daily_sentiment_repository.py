@@ -23,6 +23,7 @@ def update_daily_sentiment(stock_code, target_date):
             JOIN news_sentiments ns
                 ON na.article_id = ns.article_id
             WHERE na.stock_code = %s
+              AND na.analysis_status = 'DONE'
               AND DATE(na.published_at) = %s
         """, (stock_code, target_date))
 
@@ -32,82 +33,19 @@ def update_daily_sentiment(stock_code, target_date):
             print("[INFO] 해당 날짜에 분석된 뉴스가 없습니다.")
             return
 
-        # 2. 기존 일일 집계 존재 여부 확인
         cursor.execute("""
-            SELECT daily_id
-            FROM stock_daily_sentiment
-            WHERE stock_code = %s
-              AND target_date = %s
-            ORDER BY daily_id
-            LIMIT 1
-        """, (stock_code, target_date))
-
-        existing = cursor.fetchone()
-
-        if existing:
-            # 3-A. 기존 집계 UPDATE
-            cursor.execute("""
-                UPDATE stock_daily_sentiment
-                SET
-                    total_articles = %s,
-                    positive_count = %s,
-                    negative_count = %s,
-                    neutral_count = %s,
-                    avg_score = %s,
-                    updated_at = NOW()
-                WHERE stock_code = %s
-                  AND target_date = %s
-            """, (
-                stats["total_articles"],
-                stats["positive_count"],
-                stats["negative_count"],
-                stats["neutral_count"],
-                stats["avg_score"],
-                stock_code,
-                target_date
-            ))
-
-            action = "UPDATE"
-
-        else:
-            # 3-B. 새 daily_id 생성
-            cursor.execute("""
-                SELECT COALESCE(MAX(daily_id), 0) + 1 AS next_id
-                FROM stock_daily_sentiment
-            """)
-
-            daily_id = cursor.fetchone()["next_id"]
-
-            # 신규 집계 INSERT
-            cursor.execute("""
-                INSERT INTO stock_daily_sentiment (
-                    daily_id,
-                    stock_code,
-                    target_date,
-                    total_articles,
-                    positive_count,
-                    negative_count,
-                    neutral_count,
-                    avg_score,
-                    updated_at
-                )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, NOW())
-            """, (
-                daily_id,
-                stock_code,
-                target_date,
-                stats["total_articles"],
-                stats["positive_count"],
-                stats["negative_count"],
-                stats["neutral_count"],
-                stats["avg_score"]
-            ))
-
-            action = "INSERT"
-
+            INSERT INTO stock_daily_sentiment (
+                stock_code, target_date, total_articles, positive_count,
+                negative_count, neutral_count, avg_score, updated_at
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, NOW())
+            ON DUPLICATE KEY UPDATE total_articles=VALUES(total_articles),
+                positive_count=VALUES(positive_count), negative_count=VALUES(negative_count),
+                neutral_count=VALUES(neutral_count), avg_score=VALUES(avg_score), updated_at=NOW()
+        """, (stock_code, target_date, stats["total_articles"], stats["positive_count"],
+              stats["negative_count"], stats["neutral_count"], stats["avg_score"]))
         conn.commit()
 
-        print(f"[OK] 일일 감성 집계 {action} 완료")
+        print(f"[OK] 일일 감성 집계 저장 완료")
         print(f"종목코드: {stock_code}")
         print(f"집계 날짜: {target_date}")
         print(f"전체 뉴스: {stats['total_articles']}건")

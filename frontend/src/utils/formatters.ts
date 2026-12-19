@@ -56,7 +56,12 @@ export const getPriceBgClass = (changeRate: number): string => {
   return 'bg-slate-100 text-slate-600';
 };
 
-export const getSentimentMeta = (score: number) => {
+export const getSentimentMeta = (score: number | null | undefined) => {
+  if (score == null) return {
+    label: '분석 데이터 없음', sublabel: '감성 데이터를 조회할 수 없습니다.',
+    textColor: 'text-slate-500', bgColor: 'bg-slate-50', borderColor: 'border-slate-200',
+    badgeBg: 'bg-slate-100 text-slate-500', barColor: 'bg-slate-200'
+  };
   if (score >= 80) {
     return {
       label: '매우 긍정',
@@ -67,7 +72,7 @@ export const getSentimentMeta = (score: number) => {
       badgeBg: 'bg-red-100/80 text-red-700',
       barColor: 'bg-[#F04452]'
     };
-  } else if (score >= 65) {
+  } else if (score >= 70) {
     return {
       label: '긍정',
       sublabel: '우호적인 뉴스 비중 우세',
@@ -77,7 +82,7 @@ export const getSentimentMeta = (score: number) => {
       badgeBg: 'bg-rose-100/80 text-rose-700',
       barColor: 'bg-[#F04452]'
     };
-  } else if (score >= 45) {
+  } else if (score >= 40) {
     return {
       label: '중립',
       sublabel: '호재 및 악재 혼재 관망세',

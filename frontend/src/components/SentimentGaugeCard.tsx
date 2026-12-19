@@ -18,6 +18,9 @@ export const SentimentGaugeCard: React.FC<SentimentGaugeCardProps> = ({ stock })
     defenseType: 'market_rebound',
   };
   const score = stock.sentimentScore;
+  if (score == null || stock.sentimentBreakdown == null) {
+    return <div className="bg-white rounded-2xl border border-slate-200 p-6"><h3 className="font-bold">AI 뉴스 감성 분석</h3><p className="mt-3 text-sm text-slate-600">{stock.sentimentStatus || '분석 데이터 없음'}</p></div>;
+  }
 
   // Circular gauge calculations
   const radius = 62;
@@ -83,7 +86,7 @@ export const SentimentGaugeCard: React.FC<SentimentGaugeCardProps> = ({ stock })
             </span>
             <span
               className={`text-xs font-bold mt-0.5 ${
-                score >= 70 ? 'text-blue-600' : score >= 50 ? 'text-slate-600' : 'text-amber-600'
+                score >= 70 ? 'text-blue-600' : score >= 40 ? 'text-slate-600' : 'text-amber-600'
               }`}
             >
               {stock.sentimentStatus}
@@ -95,7 +98,7 @@ export const SentimentGaugeCard: React.FC<SentimentGaugeCardProps> = ({ stock })
         <div className="flex-1 w-full max-w-xs space-y-2.5">
           <div className="text-xs font-bold text-slate-700 flex items-center justify-between">
             <span>실시간 뉴스 감성 비율</span>
-            <span className="text-slate-600 font-normal">최근 DB 수집 언론 기사 {(stock as any).analyzedNewsCount ?? stock.news?.length ?? 10}건 분석</span>
+            <span className="text-slate-600 font-normal">최근 DB 수집 언론 기사 {(stock as any).analyzedNewsCount ?? 0}건 분석</span>
           </div>
 
           <div>
@@ -158,10 +161,10 @@ export const SentimentGaugeCard: React.FC<SentimentGaugeCardProps> = ({ stock })
         <div className="mt-2.5 p-3 bg-white rounded-lg border border-blue-100 shadow-2xs">
           <div className="flex items-center justify-between text-xs font-extrabold text-slate-800 tabular-nums">
             <span className="text-blue-700">
-              {stock.name}: {Number(quote.changeRate ?? stock.changeRate ?? 0) >= 0 ? '+' : ''}{Number(quote.changeRate ?? stock.changeRate ?? 0).toFixed(1)}%
+              {stock.name} 비교기간 수익률: {stock.panicDefense ? `${panicDefense.stockChangePercent.toFixed(2)}%` : "조회 불가"}
             </span>
             <span className="text-slate-700">
-              KOSPI: {Number((stock as any).kospiChangePercent ?? panicDefense.kospiChangePercent ?? 0) >= 0 ? '+' : ''}{Number((stock as any).kospiChangePercent ?? panicDefense.kospiChangePercent ?? 0).toFixed(2)}%
+              KOSPI 비교기간 수익률: {stock.panicDefense ? `${panicDefense.kospiChangePercent.toFixed(2)}%` : "조회 불가"}
             </span>
           </div>
 
