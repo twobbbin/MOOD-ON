@@ -12,6 +12,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleAllExceptions(Exception ex) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("서버 에러 발생: " + ex.getMessage());
+                .body("서버 처리 중 오류가 발생했습니다.");
     }
 }

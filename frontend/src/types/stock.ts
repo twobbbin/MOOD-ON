@@ -38,6 +38,7 @@ export interface StockQuote {
   name?: string;
   englishName?: string;
   currentPrice?: number;
+  updatedAt?: string;
   changePrice?: number;
   changeRate?: number; // e.g. -2.13 or 1.77
   high52w?: number;
@@ -84,14 +85,14 @@ export interface Stock {
   volume?: number;
   volumeSurgeRate?: number;
   valueSurgeRate?: number;
-  sentimentScore: number;
+  sentimentScore: number | null;
   sentimentLabel?: string;
-  sentimentStatus?: '긍정' | '매우 긍정' | '중립' | '주의' | '공포';
+  sentimentStatus?: '긍정' | '매우 긍정' | '중립' | '주의' | '공포' | '부정' | '조회 불가' | '분석 데이터 없음';
   sentimentBreakdown: {
     positive: number;
     neutral: number;
     negative: number;
-  };
+  } | null;
   sentimentSummary?: string[];
   keyDrivers?: string[];
   metrics7d?: DailyMetric[];
@@ -101,7 +102,7 @@ export interface Stock {
   news?: Array<NewsItem & { keywords?: string[]; snippet?: string; publishedAt?: string; sentimentScore?: number; sentimentReason?: string }>;
   newsSummary3Lines?: NewsItem[];
   finalConclusion?: {
-    badge: '관망 추천' | '분할 매수 추천' | '적극 매수' | '리스크 관리';
+    badge: '관망 추천' | '분할 매수 추천' | '적극 매수' | '리스크 관리' | '긍정 요인' | '혼재' | '부정 요인' | '중립' | '분석 결과' | '정보 없음';
     guidance: string;
     targetSupport: string;
     psychologicalTip: string;

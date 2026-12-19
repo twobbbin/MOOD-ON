@@ -32,10 +32,10 @@ export const StockQuickSelector: React.FC<StockQuickSelectorProps> = ({
           if (!stock) return null;
 
           const quote = stock.quote ?? {};
-          const currentPrice = Number(quote.currentPrice ?? stock.price ?? 0);
-          const changeRate = Number(quote.changeRate ?? stock.changeRate ?? 0);
+          const currentPrice = stock.quote?.currentPrice ?? stock.price;
+          const changeRate = stock.quote?.changeRate ?? stock.changeRate;
           const isSelected = selectedStockId === stock.id || selectedStockId === stock.code;
-          const isUp = changeRate >= 0;
+          const isUp = changeRate != null && changeRate >= 0;
 
           return (
             <button
@@ -62,7 +62,7 @@ export const StockQuickSelector: React.FC<StockQuickSelectorProps> = ({
 
               <div className="mt-1 flex items-baseline justify-between gap-1">
                 <span className="text-xs sm:text-sm font-extrabold text-slate-900 tabular-nums">
-                  {currentPrice.toLocaleString()}원
+                  {currentPrice == null ? "조회 불가" : `${currentPrice.toLocaleString()}원`}
                 </span>
 
                 <span
@@ -70,19 +70,19 @@ export const StockQuickSelector: React.FC<StockQuickSelectorProps> = ({
                     isUp ? 'text-rose-600' : 'text-blue-600'
                   }`}
                 >
-                  {isUp ? (
+                  {changeRate != null && (isUp ? (
                     <TrendingUp className="w-3 h-3 mr-0.5 inline" />
                   ) : (
                     <TrendingDown className="w-3 h-3 mr-0.5 inline" />
-                  )}
-                  {isUp ? '+' : ''}
-                  {changeRate.toFixed(2)}%
+                  ))}
+                  {changeRate != null && isUp ? '+' : ''}
+                  {changeRate == null ? "—" : `${changeRate.toFixed(2)}%`}
                 </span>
               </div>
 
               {/* Status Indicator */}
               <div className="mt-1 flex items-center justify-between text-[10px]">
-                <span className="text-slate-600">감성 {stock.sentimentScore ?? 50}점</span>
+                <span className="text-slate-600">감성 {stock.sentimentScore == null ? "—" : `${stock.sentimentScore}점`}</span>
                 {stock.panicDefense?.isActive ? (
                   <span className="font-semibold text-amber-600">
                     패닉 디펜스
@@ -93,7 +93,7 @@ export const StockQuickSelector: React.FC<StockQuickSelectorProps> = ({
                       isSelected ? 'text-blue-600 font-medium' : 'text-slate-600'
                     }
                   >
-                    {stock.sentimentStatus || '중립'}
+                    {stock.sentimentStatus || '조회 불가'}
                   </span>
                 )}
               </div>

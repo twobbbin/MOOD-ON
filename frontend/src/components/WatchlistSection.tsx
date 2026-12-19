@@ -155,11 +155,11 @@ export const WatchlistSection: React.FC<WatchlistSectionProps> = ({
                         <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                         <span className="text-xs text-slate-500 font-medium">AI 감성점수</span>
                         <span className={`text-sm font-extrabold num-font ${sentimentMeta.textColor}`}>
-                          {stock.sentimentScore}점
+                          {stock.sentimentScore == null ? "—" : `${stock.sentimentScore}점`}
                         </span>
                       </div>
                       <div className="text-[11px] font-semibold text-slate-700">
-                        {sentimentMeta.label} <span className="font-normal text-slate-500">({stock.sentimentBreakdown.positive}% 긍정)</span>
+                        {sentimentMeta.label} <span className="font-normal text-slate-500">({stock.sentimentBreakdown?.positive == null ? "—" : `${stock.sentimentBreakdown?.positive}%`} 긍정)</span>
                       </div>
                     </div>
                   </div>
@@ -167,25 +167,25 @@ export const WatchlistSection: React.FC<WatchlistSectionProps> = ({
                   {/* Sentiment Ratio Bar */}
                   <div className="mt-3">
                     <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1 font-medium">
-                      <span className="text-[#F04452]">긍정 {stock.sentimentBreakdown.positive}%</span>
-                      <span className="text-slate-400">중립 {stock.sentimentBreakdown.neutral}%</span>
-                      <span className="text-[#3182F6]">부정 {stock.sentimentBreakdown.negative}%</span>
+                      <span className="text-[#F04452]">긍정 {stock.sentimentBreakdown?.positive == null ? "—" : `${stock.sentimentBreakdown?.positive}%`}</span>
+                      <span className="text-slate-400">중립 {stock.sentimentBreakdown?.neutral == null ? "—" : `${stock.sentimentBreakdown?.neutral}%`}</span>
+                      <span className="text-[#3182F6]">부정 {stock.sentimentBreakdown?.negative == null ? "—" : `${stock.sentimentBreakdown?.negative}%`}</span>
                     </div>
                     <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden flex">
                       <div
                         className="bg-[#F04452] transition-all"
-                        style={{ width: `${stock.sentimentBreakdown.positive}%` }}
-                        title={`긍정 ${stock.sentimentBreakdown.positive}%`}
+                        style={{ width: `${stock.sentimentBreakdown?.positive ?? 0}%` }}
+                        title={`긍정 ${stock.sentimentBreakdown?.positive ?? 0}%`}
                       />
                       <div
                         className="bg-slate-300 transition-all"
-                        style={{ width: `${stock.sentimentBreakdown.neutral}%` }}
-                        title={`중립 ${stock.sentimentBreakdown.neutral}%`}
+                        style={{ width: `${stock.sentimentBreakdown?.neutral ?? 0}%` }}
+                        title={`중립 ${stock.sentimentBreakdown?.neutral ?? 0}%`}
                       />
                       <div
                         className="bg-[#3182F6] transition-all"
-                        style={{ width: `${stock.sentimentBreakdown.negative}%` }}
-                        title={`부정 ${stock.sentimentBreakdown.negative}%`}
+                        style={{ width: `${stock.sentimentBreakdown?.negative ?? 0}%` }}
+                        title={`부정 ${stock.sentimentBreakdown?.negative ?? 0}%`}
                       />
                     </div>
                   </div>

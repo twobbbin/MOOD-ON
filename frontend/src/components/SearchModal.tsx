@@ -50,7 +50,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   const handleToggleWatchlist = async (e: React.MouseEvent, stock: Stock) => {
     e.stopPropagation();
-    const added = await toggleWatchlist(stock.id, stock.name);
+    const added = !isInWatchlist(stock.code);
+    toggleWatchlist(stock.code);
     if (added) {
       showToast(`${stock.name}이(가) 관심 종목에 추가되었습니다.`);
     } else {
@@ -124,7 +125,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           ) : (
             filteredStocks.map((stock) => {
               const quote = stock.quote ?? {};
-              const isWatched = isInWatchlist(stock.id);
+              const isWatched = isInWatchlist(stock.code);
               const sentimentMeta = getSentimentMeta(stock.sentimentScore);
 
               return (

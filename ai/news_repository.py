@@ -16,23 +16,7 @@ def save_news(stock_code, stock_name, display=5):
     skipped_count = 0
 
     try:
-        # 2. 기존 뉴스 ID 조회
-        cursor.execute(
-            "SELECT COALESCE(MAX(article_id), 0) FROM news_articles"
-        )
-        next_id = cursor.fetchone()[0] + 1
-
         for news in news_list:
-            # 3. URL 중복 확인
-            cursor.execute(
-                "SELECT article_id FROM news_articles WHERE url = %s",
-                (news["url"],)
-            )
-
-            if cursor.fetchone():
-                skipped_count += 1
-                continue
-
             # 4. 발행일 변환
             published_at = parsedate_to_datetime(
                 news["published_at"]
@@ -41,18 +25,17 @@ def save_news(stock_code, stock_name, display=5):
             # 5. 뉴스 데이터 저장
             sql = """
                 INSERT INTO news_articles (
-                    article_id,
                     stock_code,
                     title,
                     content,
                     url,
                     published_at
                 )
-                VALUES (%s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s)
+                ON DUPLICATE KEY UPDATE article_id = article_id
             """
 
             values = (
-                next_id,
                 stock_code,
                 news["title"],
                 news["description"],
@@ -62,8 +45,10 @@ def save_news(stock_code, stock_name, display=5):
 
             cursor.execute(sql, values)
 
-            next_id += 1
-            saved_count += 1
+            if cursor.rowcount == 1:
+                saved_count += 1
+            else:
+                skipped_count += 1
 
         conn.commit()
 

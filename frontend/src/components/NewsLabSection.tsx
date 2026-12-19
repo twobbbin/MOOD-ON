@@ -86,7 +86,7 @@ export const NewsLabSection: React.FC<NewsLabSectionProps> = ({
                     isSelected ? 'bg-white/20 text-white' : meta.textColor
                   }`}
                 >
-                  {stock.sentimentScore}점
+                  {stock.sentimentScore == null ? "—" : `${stock.sentimentScore}점`}
                 </span>
               </button>
             );
@@ -124,14 +124,14 @@ export const NewsLabSection: React.FC<NewsLabSectionProps> = ({
 
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1.5">
-                <span className="text-[#F04452]">긍정 {currentStock.sentimentBreakdown.positive}%</span>
-                <span className="text-slate-400">중립 {currentStock.sentimentBreakdown.neutral}%</span>
-                <span className="text-[#3182F6]">부정 {currentStock.sentimentBreakdown.negative}%</span>
+                <span className="text-[#F04452]">긍정 {currentStock.sentimentBreakdown?.positive == null ? "—" : `${currentStock.sentimentBreakdown?.positive}%`}</span>
+                <span className="text-slate-400">중립 {currentStock.sentimentBreakdown?.neutral == null ? "—" : `${currentStock.sentimentBreakdown?.neutral}%`}</span>
+                <span className="text-[#3182F6]">부정 {currentStock.sentimentBreakdown?.negative == null ? "—" : `${currentStock.sentimentBreakdown?.negative}%`}</span>
               </div>
               <div className="h-2.5 w-full bg-slate-100 rounded-full overflow-hidden flex shadow-inner">
-                <div className="bg-[#F04452]" style={{ width: `${currentStock.sentimentBreakdown.positive}%` }} />
-                <div className="bg-slate-300" style={{ width: `${currentStock.sentimentBreakdown.neutral}%` }} />
-                <div className="bg-[#3182F6]" style={{ width: `${currentStock.sentimentBreakdown.negative}%` }} />
+                <div className="bg-[#F04452]" style={{ width: `${currentStock.sentimentBreakdown?.positive ?? 0}%` }} />
+                <div className="bg-slate-300" style={{ width: `${currentStock.sentimentBreakdown?.neutral ?? 0}%` }} />
+                <div className="bg-[#3182F6]" style={{ width: `${currentStock.sentimentBreakdown?.negative ?? 0}%` }} />
               </div>
             </div>
           </div>

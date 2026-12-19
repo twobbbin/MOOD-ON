@@ -61,7 +61,7 @@ public class KisService {
                 return this.cachedToken;
             }
         } catch (Exception e) {
-            System.err.println("KIS 토큰 발급 실패: " + e.getMessage());
+            System.err.println("KIS 토큰 발급 실패");
         }
         return null;
     }
@@ -79,17 +79,6 @@ public class KisService {
 
         String token = getAccessToken();
         if (token == null) {
-            if (stock == null) {
-                stock = new Stock();
-                stock.setStockCode(stockCode);
-                stock.setStockName(stockCode);
-                stock.setCurrentPrice(70000);
-                stock.setChangeRate(new BigDecimal("1.25"));
-                stock.setVolume(15420000L);
-                stock.setTradingValue(1085000L);
-                stock.setUpdatedAt(LocalDateTime.now());
-                return stockRepository.save(stock);
-            }
             return stock;
         }
 
@@ -129,7 +118,7 @@ public class KisService {
                 return stockRepository.save(stock);
             }
         } catch (Exception e) {
-            System.err.println("KIS 시세 조회 실패: " + e.getMessage());
+            System.err.println("KIS 시세 조회 실패");
         }
 
         return stock;
@@ -167,7 +156,7 @@ public class KisService {
                 }
             }
         } catch (Exception e) {
-            System.err.println("KIS 기간별 시세 조회 실패: " + e.getMessage());
+            System.err.println("KIS 기간별 시세 조회 실패");
         }
 
         return Collections.emptyList();
@@ -176,7 +165,7 @@ public class KisService {
     public Map<String, Object> fetchKospiIndex() {
         String token = getAccessToken();
         if (token == null) {
-            return Map.of("index", 2540.30, "changeRate", -1.15);
+            return Map.of("available", false);
         }
 
         try {
@@ -200,9 +189,9 @@ public class KisService {
                 return Map.of("index", index, "changeRate", changeRate);
             }
         } catch (Exception e) {
-            System.err.println("KOSPI 지수 조회 실패 (기본값 대체): " + e.getMessage());
+            System.err.println("KOSPI 지수 조회 실패");
         }
 
-        return Map.of("index", 2540.30, "changeRate", -1.15);
+        return Map.of("available", false);
     }
 }

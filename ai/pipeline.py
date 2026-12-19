@@ -3,9 +3,16 @@ from news_repository import save_news
 from analyze_db_news import analyze_saved_news
 from daily_sentiment_repository import update_all_daily_sentiments
 from db_connection import get_db_connection
+from analysis_jobs import AnalysisBusy, ensure_no_queued_job, stock_analysis_lock
 
 
 def run_pipeline(stock_code, stock_name):
+    with stock_analysis_lock(stock_code):
+        ensure_no_queued_job(stock_code)
+        run_locked_pipeline(stock_code, stock_name)
+
+
+def run_locked_pipeline(stock_code, stock_name):
     print(f"\n[START] {stock_name} 뉴스 분석 시작")
 
     # 1. 뉴스 수집 및 저장
@@ -17,7 +24,7 @@ def run_pipeline(stock_code, stock_name):
             stock_code, limit=5
         )
 
-        if success_count == 0:
+        if success_count + fail_count == 0:
             break
 
     # 3. 발행일별 감성 통계 갱신
@@ -50,6 +57,8 @@ def run_all_pipelines():
                 stock["stock_code"],
                 stock["stock_name"]
             )
+        except AnalysisBusy:
+            print(f"[SKIP] {stock['stock_name']} 분석 진행 중")
         except Exception as e:
             print(
                 f"[ERROR] {stock['stock_name']} "

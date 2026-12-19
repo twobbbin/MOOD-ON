@@ -27,6 +27,7 @@ export const NewsThreeLineSummary: React.FC<NewsThreeLineSummaryProps> = ({ stoc
 
         {/* 3-Line News List */}
         <div className="divide-y divide-slate-100 mt-1">
+          {newsItems.length === 0 && <p className="py-5 text-sm text-slate-500">{(stock as any).newsUnavailable ? "뉴스 요약 조회 실패" : "분석된 뉴스가 없습니다."}</p>}
           {newsItems.map((news, idx) => {
             const articleUrl = news.url || news.link || news.articleUrl;
             const Wrapper = articleUrl ? 'a' : 'div';
@@ -97,10 +98,10 @@ interface FinalConclusionCardProps {
 
 export const FinalConclusionCard: React.FC<FinalConclusionCardProps> = ({ stock }) => {
   const conclusion = stock.finalConclusion ?? {
-    badge: '관망 추천' as const,
-    guidance: '기본 투자 가이드를 확인해보세요.',
-    targetSupport: '시장 추세를 확인하세요.',
-    psychologicalTip: '감정적 매매를 피하고 장기 관점을 유지하세요.'
+    badge: '정보 없음' as const,
+    guidance: 'AI 분석 결과를 조회할 수 없습니다.',
+    targetSupport: '정보 없음',
+    psychologicalTip: '정보 없음'
   };
 
   // Badge styling
@@ -135,7 +136,7 @@ export const FinalConclusionCard: React.FC<FinalConclusionCardProps> = ({ stock 
 
         {/* Distinct Position Badge */}
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <span className="text-xs font-semibold text-slate-600">추천 포지션:</span>
+          <span className="text-xs font-semibold text-slate-600">분석 결과:</span>
           <span
             className={`px-3.5 py-1 rounded-full text-xs sm:text-sm font-extrabold border ${getBadgeStyle(
               conclusion.badge
@@ -179,7 +180,7 @@ export const FinalConclusionCard: React.FC<FinalConclusionCardProps> = ({ stock 
             <ShieldCheck className="w-4 h-4 text-indigo-600 shrink-0" />
             <div>
               <span className="text-[10px] text-indigo-700 font-semibold block">패닉셀 방어 원칙</span>
-              <span className="text-slate-800 font-medium">시장 급락 시 3일 이내 충동 매도 금지</span>
+              <span className="text-slate-800 font-medium">시장 정보와 투자 위험을 함께 확인하세요.</span>
             </div>
           </div>
         </div>

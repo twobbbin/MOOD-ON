@@ -12,16 +12,17 @@ interface SentimentComparisonProps {
 type SortBy = 'sentimentScore' | 'positiveRatio' | 'changeRate';
 
 export const SentimentComparison: React.FC<SentimentComparisonProps> = ({
-  stocks,
+  stocks: allStocks,
   onSelectStock,
   onBackToWatchlist,
 }) => {
   const [sortBy, setSortBy] = useState<SortBy>('sentimentScore');
+  const stocks = allStocks.filter((s): s is Stock & { sentimentScore: number; sentimentBreakdown: NonNullable<Stock['sentimentBreakdown']> } => s.sentimentScore != null && s.sentimentBreakdown != null);
 
   if (stocks.length === 0) {
     return (
       <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center">
-        <p className="text-sm text-slate-500">관심 종목이 없습니다. 먼저 관심 종목을 추가해주세요.</p>
+        <p className="text-sm text-slate-500">비교 가능한 감성 분석 데이터가 없습니다.</p>
       </div>
     );
   }

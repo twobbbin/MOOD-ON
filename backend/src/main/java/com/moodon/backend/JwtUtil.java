@@ -4,6 +4,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
@@ -12,9 +13,14 @@ import java.util.Date;
 @Component
 public class JwtUtil {
 
-    // 토큰 서명을 위한 비밀키 (충분히 길게 작성해야 안전합니다)
-    private final String SECRET_KEY_STRING = "moodonSecretKeyForJwtAuthenticationWithSpringSecurity2026";
-    private final SecretKey secretKey = Keys.hmacShaKeyFor(SECRET_KEY_STRING.getBytes(StandardCharsets.UTF_8));
+    private final SecretKey secretKey;
+
+    public JwtUtil(@Value("${jwt.secret}") String secret) {
+        if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalArgumentException("JWT_SECRET must contain at least 32 bytes");
+        }
+        this.secretKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    }
 
     // 토큰 유효 시간 (예: 1시간 = 1000 * 60 * 60)
     private final long EXPIRATION_TIME = 1000 * 60 * 60;

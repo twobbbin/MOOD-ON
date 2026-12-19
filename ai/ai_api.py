@@ -9,23 +9,17 @@ from zoneinfo import ZoneInfo
 from final_conclusion_agent import analyze_final_conclusion
 from analysis_repo import get_recent_news_summaries
 from datetime import date, datetime
-from threading import Lock
-from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, BackgroundTasks
 
 from db_connection import get_db_connection
-from pipeline import run_pipeline
+from pipeline import run_locked_pipeline
+from analysis_jobs import AnalysisBusy, create_job, get_job, stock_analysis_lock, update_job
 from prediction_agent import prepare_prediction_data, predict_stock_direction
 
 
 app = FastAPI(title="MOOD ON? AI API")
 logger = logging.getLogger(__name__)
-
-# 작업 상태를 메모리에 저장
-jobs = {}
-jobs_lock = Lock()
-
 
 @app.get("/api/ai/health")
 def health_check():
@@ -36,24 +30,21 @@ def health_check():
 
 
 def execute_analysis(job_id, stock_code, stock_name):
-    # 작업 시작
-    with jobs_lock:
-        jobs[job_id]["status"] = "running"
-        jobs[job_id]["started_at"] = datetime.now().isoformat()
-
     try:
-        # 기존 AI 파이프라인 실행
-        run_pipeline(stock_code, stock_name)
-
-        with jobs_lock:
-            jobs[job_id]["status"] = "completed"
-            jobs[job_id]["completed_at"] = datetime.now().isoformat()
-
-    except Exception as e:
-        with jobs_lock:
-            jobs[job_id]["status"] = "failed"
-            jobs[job_id]["error"] = str(e)
-            jobs[job_id]["completed_at"] = datetime.now().isoformat()
+        with stock_analysis_lock(stock_code):
+            if not update_job(job_id, "running"):
+                return
+            try:
+                run_locked_pipeline(stock_code, stock_name)
+            except Exception:
+                logger.exception("AI analysis failed for job %s", job_id)
+                update_job(job_id, "failed", "AI 분석 중 오류가 발생했습니다.")
+            else:
+                update_job(job_id, "completed")
+    except AnalysisBusy:
+        update_job(job_id, "failed", "다른 분석 작업이 진행 중입니다. 다시 시도해 주세요.")
+    except Exception:
+        logger.exception("Job state update failed for %s", job_id)
 
 
 @app.post("/api/ai/analyze/{stock_code}", status_code=202)
@@ -95,30 +86,15 @@ def analyze_stock(stock_code: str, background_tasks: BackgroundTasks):
             detail="등록되지 않은 종목입니다."
         )
 
-    # 동일 종목의 분석 작업 중복 방지
-    with jobs_lock:
-        for job in jobs.values():
-            if (
-                job["stock_code"] == stock_code
-                and job["status"] in ("pending", "running")
-            ):
-                raise HTTPException(
-                    status_code=409,
-                    detail="해당 종목은 이미 분석 중입니다."
-                )
-
-        job_id = str(uuid4())
-
-        jobs[job_id] = {
-            "job_id": job_id,
-            "stock_code": stock_code,
-            "stock_name": stock["stock_name"],
-            "status": "pending",
-            "created_at": datetime.now().isoformat(),
-            "started_at": None,
-            "completed_at": None,
-            "error": None
-        }
+    try:
+        job_id = create_job(stock_code, stock["stock_name"])
+    except AnalysisBusy as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.exception("Failed to persist analysis job")
+        raise HTTPException(status_code=500, detail="작업 등록 오류") from exc
 
     # 백그라운드 작업 등록
     background_tasks.add_task(
@@ -138,16 +114,14 @@ def analyze_stock(stock_code: str, background_tasks: BackgroundTasks):
 
 @app.get("/api/ai/jobs/{job_id}")
 def get_job_status(job_id: str):
-    with jobs_lock:
-        job = jobs.get(job_id)
-
-        if job is None:
-            raise HTTPException(
-                status_code=404,
-                detail="존재하지 않는 작업입니다."
-            )
-
-        return job.copy()
+    try:
+        job = get_job(job_id)
+    except Exception as exc:
+        logger.exception("Failed to retrieve analysis job")
+        raise HTTPException(status_code=500, detail="작업 상태 조회 오류") from exc
+    if job is None:
+        raise HTTPException(status_code=404, detail="존재하지 않는 작업입니다.")
+    return job
 
 
 @app.get("/api/ai/prediction/{stock_code}")
